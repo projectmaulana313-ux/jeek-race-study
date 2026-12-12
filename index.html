@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jeek Race Study — 3D PBR Showroom, Kuis PMKR, My Garage 3D/2D &amp; Drag 402m</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- LOADING SCREEN BERTEMA JDM -->
+  <div id="jdm-loader-overlay" class="jdm-loader-overlay" role="status" aria-live="polite">
+    <div class="jdm-loader-card">
+      <div class="jdm-loader-kanji">日本 • SHUTO EXPRESSWAY SPEC</div>
+      <div class="jdm-loader-brand">
+        <span class="logo-accent">JEEK</span> RACE STUDY
+      </div>
+      <p class="jdm-loader-sub">3D PBR Studio • Kuis PMKR • Tokyo Night Drag 402m</p>
+      <div class="jdm-loader-tach">
+        <div class="jdm-loader-rpm-labels">
+          <span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span class="txt-red">9x1000</span>
+        </div>
+        <div class="jdm-loader-bar-track">
+          <div id="jdm-loader-bar" class="jdm-loader-bar-fill"></div>
+        </div>
+      </div>
+      <div class="jdm-loader-foot">
+        <span id="jdm-loader-status">Menyiapkan Engine 3D PBR &amp; Telemetri...</span>
+        <button type="button" id="btn-skip-loader" class="btn-skip-loader">Lewati ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand-logo">
+      <span class="logo-accent">JEEK</span> RACE STUDY <span class="ver-badge">3D/2D HD</span>
+      <small>SMK TKR • Sistem PMKR Interactive Game</small>
+    </div>
+
+    <nav class="main-nav" aria-label="Tahapan Permainan">
+      <button class="nav-btn active" data-target="lobby">1. Lobi</button>
+      <button class="nav-btn" data-target="showroom">2. Showroom</button>
+      <button class="nav-btn" data-target="quiz">3. Kuis PMKR</button>
+      <button class="nav-btn" data-target="garage">4. My Garage</button>
+      <button class="nav-btn" data-target="race">5. Drag 402m</button>
+      <button class="nav-btn" data-target="podium">6. Podium</button>
+      <button class="nav-btn learning-nav" data-target="learning">7. Akademi TKRO</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button type="button" id="time-bg-badge" class="time-bg-badge" title="Klik untuk ganti preview waktu Pagi/Siang/Sore/Malam">☀️ Siang (WIB)</button>
+      <div class="points-box" id="header-player-box">
+        <span id="header-player-name" class="player-tag">Siap Main</span>
+        <span id="header-points">0 PTS</span>
+      </div>
+      <button id="btn-settings" class="btn-topbar" title="Pengaturan Audio &amp; Kualitas Grafis">⚙️</button>
+      <button id="btn-teacher" class="btn-topbar" title="Panel Guru &amp; Bank Soal PMKR">👨‍🏫 Guru</button>
+      <button id="btn-sound-top" class="btn-topbar" title="Suara Game">🔊</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- SCREEN 1: LOBI & PEMILIHAN MODE -->
+    <section id="screen-lobby" class="screen active">
+      <div class="lobby-grid">
+        <div class="lobby-intro">
+          <span class="pill-badge">JURUSAN TEKNIK KENDARAAN RINGAN (TKR)</span>
+          <h1>Belajar <span class="txt-cyan">PMKR</span>, Modifikasi <span class="txt-red">3D JDM</span>, &amp; Adu <span class="txt-gold">Drag 402m!</span></h1>
+          <p class="lobby-lead">
+            Pilih mobil standar <strong>Toyota</strong> atau <strong>Mitsubishi</strong> dengan tampilan <strong>3D PBR Studio 360°</strong>, kerjakan soal pilihan ganda <strong>PMKR</strong> untuk meraih poin modifikasi (jawaban salah = <strong>0 PTS</strong>), bangun mobil tercepat di <strong>My Garage 3D/2D</strong>, lalu adu balap sebagai <em>ice breaking</em> kelas!
+          </p>
+
+          <div class="steps-cards">
+            <div class="step-card">
+              <b>01 • Showroom 3D Studio</b>
+              <span>Inspeksi 6 mobil Toyota &amp; Mitsubishi STD dalam 3D.</span>
+            </div>
+            <div class="step-card">
+              <b>02 • Kuis PMKR</b>
+              <span>Benar = +150 PTS (+bonus streak). Salah = 0 PTS.</span>
+            </div>
+            <div class="step-card">
+              <b>03 • My Garage 3D/2D</b>
+              <span>Upgrade 6 jalur sistem PMKR &amp; cat metallic gratis.</span>
+            </div>
+            <div class="step-card">
+              <b>04 • Ice Breaking 402m</b>
+              <span>Adu drag race menentukan Juara 1 kelas!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lobby-setup-card">
+          <h2>Mulai Sesi Pembelajaran</h2>
+          <div class="mode-switch">
+            <button type="button" class="mode-tab active" data-mode="solo">Mode Siswa (Solo)</button>
+            <button type="button" class="mode-tab" data-mode="tournament">Turnamen Kelas (Ice Breaking)</button>
+          </div>
+
+          <form id="form-solo" class="setup-form">
+            <div class="field">
+              <label for="solo-name">Nama Lengkap Siswa</label>
+              <input type="text" id="solo-name" placeholder="Contoh: Ahmad Rizki" required maxlength="28" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="solo-class">Kelas</label>
+                <input type="text" id="solo-class" value="XI TKR 1" maxlength="16" />
+              </div>
+              <div class="field">
+                <label for="solo-qcount">Jumlah Soal PMKR</label>
+                <select id="solo-qcount">
+                  <option value="8">8 Soal (Cepat)</option>
+                  <option value="10" selected>10 Soal (Standar)</option>
+                  <option value="15">15 Soal (Tantangan)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="solo-topic">Fokus Materi PMKR</label>
+              <select id="solo-topic">
+                <option value="ALL" selected>Semua Materi PMKR (Campuran Lengkap)</option>
+                <option value="Sistem Bahan Bakar & EFI">Sistem Bahan Bakar &amp; EFI</option>
+                <option value="Sistem Pengapian">Sistem Pengapian</option>
+                <option value="Sistem Pelumasan & Pendingin">Sistem Pelumasan &amp; Pendingin</option>
+                <option value="Mekanisme Katup & Kepala Silinder">Mekanisme Katup &amp; Kepala Silinder</option>
+                <option value="Sensor & Manajemen Mesin (EMS)">Sensor &amp; Manajemen Mesin (EMS)</option>
+                <option value="Pemasukan, Pembuangan & Turbo">Pemasukan, Pembuangan &amp; Turbo</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary full">MASUK KE SHOWROOM 3D ▶</button>
+          </form>
+
+          <form id="form-tournament" class="setup-form" hidden>
+            <div class="field-row">
+              <div class="field">
+                <label for="tourney-class">Nama Kelas / Sesi</label>
+                <input type="text" id="tourney-class" value="XI TKR 1 - Ice Breaking" maxlength="24" />
+              </div>
+              <div class="field">
+                <label for="tourney-qcount">Soal per Siswa</label>
+                <select id="tourney-qcount">
+                  <option value="5" selected>5 Soal / Siswa (Cepat)</option>
+                  <option value="8">8 Soal / Siswa</option>
+                  <option value="10">10 Soal / Siswa</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Daftar Siswa / Kelompok (2–6 Peserta)</label>
+              <div id="tourney-players-list" class="tourney-list"></div>
+              <div class="tourney-add-row">
+                <input type="text" id="tourney-add-name" placeholder="Tambah nama siswa/tim..." maxlength="24" />
+                <button type="button" id="btn-add-tourney-player" class="btn-secondary">+ Tambah</button>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary full">MULAI TURNAMEN KELAS 🏆</button>
+          </form>
+
+          <div class="lobby-extra">
+            <button type="button" id="btn-open-leaderboard" class="btn-text-link">📊 Lihat Podium &amp; Klasemen</button>
+            <button type="button" id="btn-open-learning" class="btn-text-link">📚 Akademi TKRO (Materi &amp; Latihan)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: SHOWROOM 3D ASIA -->
+    <section id="screen-showroom" class="screen">
+      <div class="hero-banner showroom-hero">
+        <div class="hero-overlay showroom-hero-split">
+          <div class="showroom-hero-copy">
+            <span class="eyebrow" id="showroom-turn-badge">PEMILIHAN KENDARAAN STANDAR</span>
+            <h1>Showroom 3D Toyota &amp; Mitsubishi (STD)</h1>
+            <p>Putar &amp; inspeksi model 3D PBR Clearcoat secara langsung, pilih mobil favoritmu, lalu kerjakan soal PMKR untuk mengumpulkan poin modifikasi.</p>
+            <div class="filter-bar">
+              <button class="filter-btn active" data-brand="ALL">Semua (6 Unit)</button>
+              <button class="filter-btn" data-brand="TOYOTA">Toyota (3)</button>
+              <button class="filter-btn" data-brand="MITSUBISHI">Mitsubishi (3)</button>
+            </div>
+          </div>
+
+          <div class="showroom-live3d-card">
+            <div class="stage-wrap-rel">
+              <div id="showroom-stage-3d" class="showroom-stage-3d" title="Geser untuk orbit 360°, scroll/cubit untuk zoom"></div>
+              <div id="showroom-perf-hud" class="perf-hud-pill">3D PBR Studio</div>
+            </div>
+            <div class="showroom-3d-toolbar">
+              <button type="button" id="btn-showroom-hood" class="cam-btn hood-toggle-btn">🔧 Buka Kap Mesin</button>
+              <button type="button" class="sr-cam-btn active" data-cam="front34">3/4 Studio</button>
+              <button type="button" class="sr-cam-btn" data-cam="front">Depan</button>
+              <button type="button" class="sr-cam-btn" data-cam="cabin">Kabin</button>
+              <button type="button" class="sr-cam-btn" data-cam="engine">Mesin</button>
+              <button type="button" id="btn-showroom-export-glb" class="cam-btn glb-btn" title="Ekspor model STD ke Blender (.glb)">📦 .GLB</button>
+            </div>
+            <div class="showroom-live3d-bar">
+              <div>
+                <strong id="showroom-preview-name">Corolla AE86 Trueno</strong>
+                <small id="showroom-preview-specs">4A-GE • 130 bhp • 940 kg • FR (RWD)</small>
+              </div>
+              <button type="button" id="btn-showroom-start-quiz" class="btn-primary">Pilih &amp; Kerjakan Soal PMKR →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="showroom-grid" class="showroom-grid"></div>
+    </section>
+
+    <!-- SCREEN 3: KUIS PILIHAN GANDA PMKR -->
+    <section id="screen-quiz" class="screen">
+      <div class="quiz-container">
+        <div class="quiz-top-card">
+          <div>
+            <span class="eyebrow" id="quiz-player-info">SISWA: -</span>
+            <h2 id="quiz-topic-badge">Evaluasi Sistem PMKR</h2>
+          </div>
+          <div class="quiz-stats-row">
+            <div class="q-stat"><small>SOAL</small><strong id="quiz-progress-text">1 / 10</strong></div>
+            <div class="q-stat"><small>BENAR</small><strong id="quiz-correct-count" class="txt-green">0</strong></div>
+            <div class="q-stat"><small>STREAK</small><strong id="quiz-streak-count" class="txt-gold">0x</strong></div>
+            <div class="q-stat highlight"><small>POIN MODIF</small><strong id="quiz-earned-pts" class="txt-cyan">0 PTS</strong></div>
+          </div>
+        </div>
+
+        <div class="quiz-progress-bar-wrap">
+          <div id="quiz-progress-bar" class="quiz-progress-bar-fill"></div>
+        </div>
+
+        <div id="quiz-question-card" class="quiz-question-card">
+          <div class="q-meta">
+            <span id="q-topic-tag" class="topic-badge">Sistem EFI</span>
+            <span id="q-reward-tag" class="reward-badge">Benar: +150 PTS • Salah: 0 PTS</span>
+          </div>
+          <h3 id="q-text" class="q-text">Memuat soal...</h3>
+          <div id="q-options" class="q-options"></div>
+
+          <div id="q-explanation" class="q-explanation" hidden>
+            <span id="exp-badge" class="exp-badge">BENAR! +150 PTS</span>
+            <p id="exp-text"></p>
+            <button type="button" id="btn-next-question" class="btn-primary">SOAL BERIKUTNYA ▶</button>
+          </div>
+        </div>
+
+        <div id="quiz-summary" class="quiz-summary-card" hidden>
+          <span class="eyebrow">HASIL KUIS PMKR</span>
+          <h2 id="summary-headline">Kuis Selesai!</h2>
+          <p id="summary-sub">Gunakan poin modifikasi yang berhasil diraih untuk meng-upgrade mobilmu di My Garage 3D/2D.</p>
+          <div class="summary-grid">
+            <div class="sum-item"><span>Benar</span><strong id="sum-correct" class="txt-green">0 / 10</strong></div>
+            <div class="sum-item"><span>Salah</span><strong id="sum-wrong" class="txt-red">0</strong></div>
+            <div class="sum-item"><span>Nilai</span><strong id="sum-score" class="txt-gold">0</strong></div>
+            <div class="sum-item highlight"><span>Poin Modifikasi</span><strong id="sum-pts" class="txt-cyan">0 PTS</strong></div>
+          </div>
+          <button type="button" id="btn-go-garage" class="btn-primary lg">MASUK KE MY GARAGE 3D/2D 🔧</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: MY GARAGE 3D PBR + 2D HD -->
+    <section id="screen-garage" class="screen">
+      <div class="garage-layout">
+        <div class="turntable-panel">
+          <div class="garage-header">
+            <div>
+              <h2 id="garage-car-name">Toyota Corolla AE86 Trueno</h2>
+              <p id="garage-car-engine">4A-GE 1.6L DOHC 16V NA</p>
+              <small id="garage-owner-info" class="garage-owner-info">Mekanik: -</small>
+            </div>
+            <div class="garage-tools-top">
+              <div class="view-mode-switch">
+                <button type="button" class="mode-btn active" data-mode="3d">3D Studio 360°</button>
+                <button type="button" class="mode-btn" data-mode="2d">2D HD Profile</button>
+              </div>
+              <div id="garage-3d-actions" class="garage-3d-actions">
+                <button type="button" id="btn-garage-hood" class="cam-btn hood-toggle-btn">🔧 Buka Kap Mesin</button>
+                <button type="button" id="btn-garage-export-glb" class="cam-btn glb-btn" title="Ekspor model + modifikasi PMKR ke Blender (.glb)">📦 Ekspor .GLB</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="stage-3d-wrap" class="stage-3d-wrap">
+            <div id="stage-3d" class="stage-3d-box" title="Geser mouse/jari untuk orbit 360°, scroll/cubit untuk zoom"></div>
+            <div id="garage-perf-hud" class="perf-hud-pill">3D PBR Studio</div>
+          </div>
+
+          <div id="stage-2d" class="stage-2d-box" hidden>
+            <canvas id="garage-2d-canvas" width="690" height="290"></canvas>
+            <div class="turntable-ring"></div>
+          </div>
+
+          <div id="camera-presets-bar" class="camera-presets-bar">
+            <button type="button" class="cam-btn active" data-cam="front34">3/4 Studio</button>
+            <button type="button" class="cam-btn" data-cam="front">Depan</button>
+            <button type="button" class="cam-btn" data-cam="side">Samping</button>
+            <button type="button" class="cam-btn" data-cam="rear">Belakang</button>
+            <button type="button" class="cam-btn" data-cam="cabin">Kabin</button>
+            <button type="button" class="cam-btn" data-cam="engine">Mesin</button>
+            <label class="autorotate-lbl">
+              <input type="checkbox" id="chk-autorotate" checked /> Putar Turntable
+            </label>
+          </div>
+
+          <div id="visual-mods-tags" class="visual-mods-tags"></div>
+
+          <div class="stats-panel">
+            <div class="stat-row">
+              <span>Power (bhp)</span>
+              <div class="bar-track"><div id="stat-power-bar" class="bar-fill power"></div></div>
+              <strong id="stat-power-val">130 bhp</strong>
+            </div>
+            <div class="stat-row">
+              <span>Weight (kg)</span>
+              <div class="bar-track"><div id="stat-weight-bar" class="bar-fill weight"></div></div>
+              <strong id="stat-weight-val">940 kg</strong>
+            </div>
+            <div class="stat-row">
+              <span>Grip (pts)</span>
+              <div class="bar-track"><div id="stat-grip-bar" class="bar-fill grip"></div></div>
+              <strong id="stat-grip-val">68 pts</strong>
+            </div>
+          </div>
+
+          <div class="paint-panel">
+            <span>Cat Metallic (GRATIS):</span>
+            <div id="paint-picker" class="paint-picker"></div>
+            <div class="garage-cta-row">
+              <button type="button" id="btn-reset-mods" class="btn-secondary" title="Kembalikan ke standar &amp; refund poin">↺ Reset</button>
+              <button type="button" id="btn-garage-to-race" class="btn-primary">Uji Drag 402m →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="upgrades-panel">
+          <div class="upgrades-head">
+            <h3>6 Jalur Modifikasi PMKR (Stage 1–3)</h3>
+            <span id="garage-wallet-pill" class="garage-wallet-pill">Saldo: 0 PTS</span>
+          </div>
+          <div id="upgrades-grid" class="upgrades-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: ARENA DRAG RACE 402M -->
+    <section id="screen-race" class="screen">
+      <div class="race-header">
+        <div>
+          <span class="eyebrow" id="race-heat-label">TOKYO NIGHT • SHUTO EXPRESSWAY 402M</span>
+          <h2 id="race-car-title">Arena Drag Race 402m — Tokyo Bay Wangan</h2>
+          <small>Pre-Race: Tahan <b>Burnout [X]</b> panaskan ban → <b>Stage</b> → <b>SPASI / ↑</b> Launch &amp; Shift • <b>↓ / S</b> Rem.</small>
+        </div>
+        <div class="race-toggles">
+          <div id="solo-rival-wrap" class="rival-select-wrap">
+            <label for="select-rival-car">Lawan:</label>
+            <select id="select-rival-car" title="Pilih Mobil Rival dari Database JEEK_CARS">
+              <option value="auto" selected>Auto (JEEK_CARS)</option>
+            </select>
+            <select id="select-rival" title="Tingkat Kesulitan AI (Simulasi Fisika Terukur)">
+              <option value="beginner">Beginner (RT 0.56s • STD)</option>
+              <option value="intermediate" selected>Intermediate (RT 0.34s • Stg 1)</option>
+              <option value="professional">Professional (RT 0.20s • Stg 2)</option>
+              <option value="expert">Expert (RT 0.11s • Stg 3)</option>
+            </select>
+          </div>
+          <div class="trans-switch" role="group" aria-label="Pilih Transmisi">
+            <button type="button" id="btn-trans-manual" class="trans-btn active" title="Kontrol Launch &amp; Oper Gigi Manual">⚙️ Manual</button>
+            <button type="button" id="btn-trans-auto" class="trans-btn" title="Transmisi Otomatis (TCU)">🤖 Automatic</button>
+          </div>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chk-mute" />
+            Mute
+          </label>
+          <button type="button" id="btn-burnout" class="btn-burnout" title="Tahan untuk memanaskan ban &amp; meningkatkan traksi (Key X)">🔥 Burnout [X]</button>
+          <button type="button" id="btn-stage-roll" class="btn-stage-roll" title="Masuk ke garis Staging Lane">📍 Stage</button>
+          <button id="btn-start-race" class="btn-start">🚦 START 402m</button>
+        </div>
+      </div>
+
+      <div class="minimap-bar">
+        <span>START 0m</span>
+        <div class="minimap-track">
+          <div id="minimap-ai" class="minimap-dot ai" title="Rival"></div>
+          <div id="minimap-player" class="minimap-dot player" title="Mobil Anda"></div>
+        </div>
+        <span>FINISH 402m</span>
+      </div>
+
+      <div class="drag-toolbar">
+        <div class="drag-cam-group">
+          <span class="drag-tool-lbl">Kamera:</span>
+          <button type="button" class="drag-cam-btn active" data-dragcam="cinematic">🎬 Side Cinematic</button>
+          <button type="button" class="drag-cam-btn" data-dragcam="arcade">🎥 Arcade 3/4</button>
+          <button type="button" class="drag-cam-btn" data-dragcam="chase">🏎 Chase</button>
+        </div>
+        <div class="drag-mode-group">
+          <button type="button" id="btn-drag-night" class="cam-btn active" title="Nyalakan/Matikan Lampu Depan Mode Malam (L)">🌙 Lampu Malam: ON</button>
+          <button type="button" id="btn-drag-rain" class="cam-btn" title="Aktifkan/Matikan Efek Hujan &amp; Jalan Basah">🌧 Hujan: OFF</button>
+          <button type="button" id="btn-drag-mode-3d" class="cam-btn active">🌐 3D Tokyo Night</button>
+          <button type="button" id="btn-drag-mode-2d" class="cam-btn">🖼 2D HD Fallback</button>
+          <span id="drag-track-record-pill" class="track-record-pill">🏆 Rekor Lintasan: -</span>
+        </div>
+      </div>
+
+      <div id="race-result-banner" class="race-result-banner" hidden></div>
+
+      <div id="drag-stage-shell" class="canvas-wrap drag-stage-shell">
+        <div id="drag-3d-stage" class="drag-3d-stage"></div>
+        <canvas id="drag-canvas" width="960" height="400" hidden></canvas>
+        <div id="drag-hud-overlay" class="drag-hud-overlay">
+          <div class="drag-overlay-top">
+            <span id="drag-overlay-splits" class="drag-split-chip">60ft: --.-- s • 201m: --.-- s</span>
+            <span id="drag-overlay-boost" class="drag-boost-chip">BOOST: 0.00 BAR</span>
+          </div>
+          <div id="drag-feedback-banner" class="drag-feedback-banner" hidden></div>
+        </div>
+      </div>
+
+      <div class="cockpit-panel">
+        <div class="cockpit-main">
+          <div class="digital-rpm-strip" id="hud-rpm-strip">
+            <div class="rpm-strip-head">
+              <span class="rpm-strip-lbl">DIGITAL SHIFT LIGHT • TACHOMETER</span>
+              <strong id="hud-rpm-readout" class="rpm-strip-val">1150 RPM</strong>
+            </div>
+            <div class="rpm-led-bar" id="hud-rpm-bar" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="telemetry-box">
+            <div class="tel-item"><small>TIMER 402M</small><strong id="hud-timer">00.000 s</strong></div>
+            <div class="tel-item"><small>KECEPATAN</small><strong id="hud-speed">0 km/h</strong></div>
+            <div class="tel-item"><small>GIGI &amp; RPM</small><strong id="hud-gear">G1 • 1150</strong></div>
+            <div class="tel-item"><small>JARAK</small><strong id="hud-dist">0 / 402 m</strong></div>
+            <div class="tel-item"><small>TURBO BOOST</small><strong id="hud-boost">0.00 BAR</strong></div>
+            <div class="tel-item"><small>REACTION TIME</small><strong id="hud-rt">--.-- s</strong></div>
+            <div class="tel-item"><small>TRAP SPEED</small><strong id="hud-trap">-- km/h</strong></div>
+            <div class="tel-item"><small>TRAKSI &amp; SUHU BAN</small><strong id="hud-traction">80% • 50°C</strong></div>
+          </div>
+        </div>
+
+        <div class="tach-box">
+          <canvas id="tach-canvas" width="210" height="210"></canvas>
+        </div>
+
+        <div class="paddle-box">
+          <button id="btn-shift-paddle" class="shift-paddle">
+            <span id="paddle-main-text">SHIFT UP</span>
+            <small id="paddle-sub-text">[SPASI / ↑]</small>
+          </button>
+          <button type="button" id="btn-brake-pedal" class="brake-pedal" title="Tahan untuk menginjak rem (Staging Hold / Pengereman Finish)">
+            🛑 REM / BRAKE <small>[↓ / S]</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: PODIUM & KLASEMEN -->
+    <section id="screen-podium" class="screen">
+      <div class="podium-header">
+        <div>
+          <span class="eyebrow">KLASEMEN ICE BREAKING &amp; NILAI PMKR</span>
+          <h2>Podium Juara Jeek Race Study</h2>
+        </div>
+        <div class="podium-actions">
+          <button type="button" id="btn-export-csv" class="btn-secondary">📥 Ekspor Nilai CSV (Guru)</button>
+          <button type="button" id="btn-play-again" class="btn-primary">+ Mulai Sesi Baru</button>
+        </div>
+      </div>
+
+      <div id="podium-top3" class="podium-top3"></div>
+
+      <div class="leaderboard-box">
+        <div class="leaderboard-head">
+          <h3>Papan Klasemen Siswa</h3>
+          <button type="button" id="btn-clear-leaderboard" class="btn-danger-sm">🗑 Hapus Klasemen</button>
+        </div>
+        <div class="table-scroll">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Peringkat</th>
+                <th>Nama Siswa</th>
+                <th>Kelas</th>
+                <th>Mobil</th>
+                <th>Benar PMKR</th>
+                <th>Power Akhir</th>
+                <th>Waktu 402m</th>
+                <th>Skor Total</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 7: AKADEMI TKRO / LEARNING MODE -->
+    <section id="screen-learning" class="screen">
+      <div class="learning-hero">
+        <div class="learning-hero-copy">
+          <span class="learning-kicker">JEEK RACE STUDY • LEARNING MODE</span>
+          <h1>Akademi TKRO</h1>
+          <p>Belajar konsep sistem mesin &amp; mekanika otomotif PMKR melalui 6 modul ringkas, terhubung langsung dengan simulasi modifikasi My Garage 3D/2D, serta kuis latihan mandiri tanpa perlu login.</p>
+          <div class="learning-hero-actions">
+            <button type="button" class="learning-primary" id="btn-learning-start">Mulai Belajar ▶</button>
+            <span class="learning-open-label">● Akses terbuka • Progres tersimpan lokal</span>
+          </div>
+        </div>
+        <div class="learning-hero-mark" aria-hidden="true">
+          <div class="learning-orbit">JRS</div>
+          <span>TKRO / PMKR</span>
+        </div>
+      </div>
+
+      <div class="learning-overview">
+        <div class="learning-stat"><small>MODUL SELESAI</small><strong id="learning-modules-count">0 / 6</strong></div>
+        <div class="learning-stat"><small>SKOR LATIHAN TERBAIK</small><strong id="learning-best-score">—</strong></div>
+        <div class="learning-stat"><small>STATUS BELAJAR</small><strong id="learning-status">Belum Dimulai</strong></div>
+      </div>
+
+      <div class="learning-section-heading">
+        <div><span class="learning-kicker">LEARNING PATH</span><h2>Materi Sistem Kendaraan (6 Jalur PMKR)</h2></div>
+        <p>Pilih materi untuk membaca konsep, mengenali komponen, dan meninjau implementasinya di My Garage 3D/2D.</p>
+      </div>
+      <div id="learning-module-grid" class="learning-module-grid"></div>
+
+      <article id="learning-lesson-panel" class="learning-lesson-panel" hidden>
+        <div class="lesson-panel-top">
+          <div><span class="learning-kicker" id="lesson-category">MATERI TKRO</span><h2 id="lesson-title">Judul materi</h2></div>
+          <button type="button" id="btn-close-lesson" class="learning-quiet-btn" aria-label="Tutup materi">✕</button>
+        </div>
+        <p id="lesson-summary" class="lesson-summary"></p>
+        <div id="lesson-content" class="lesson-content"></div>
+        <div class="lesson-panel-actions">
+          <button type="button" id="btn-lesson-garage" class="learning-secondary">Lihat di My Garage ↗</button>
+          <button type="button" id="btn-lesson-complete" class="learning-primary">Tandai Selesai ✓</button>
+        </div>
+      </article>
+
+      <div class="learning-quiz-layout">
+        <div class="quiz-intro">
+          <span class="learning-kicker">KNOWLEDGE CHECK</span>
+          <h2>Uji Pemahaman Mandiri</h2>
+          <p>Kerjakan 10 pertanyaan pilihan ganda. Setiap jawaban disertai pembahasan teknis sehingga menjadi media evaluasi mandiri.</p>
+          <ul>
+            <li>10 soal pilihan ganda sistem kendaraan</li>
+            <li>Skor otomatis 0–100 + pembahasan</li>
+            <li>Riwayat nilai terbaik tersimpan lokal di perangkat ini</li>
+          </ul>
+          <button type="button" id="btn-start-quiz" class="learning-primary">Mulai Kuis Latihan ▶</button>
+        </div>
+        <div id="learning-quiz" class="learning-quiz" aria-live="polite">
+          <div class="quiz-empty">
+            <div class="quiz-empty-icon">?</div>
+            <h3>Siap menguji pemahaman?</h3>
+            <p>Pilih “Mulai Kuis Latihan” untuk membuka 10 soal.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="learning-footnote">
+        <strong>Catatan penggunaan:</strong> Akademi TKRO dapat dibuka bebas tanpa akun. Untuk rekap nilai kelas &amp; turnamen guru (CSV), gunakan tab <b>1. Lobi</b> → <b>3. Kuis PMKR</b> → <b>6. Podium</b>.
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: PANEL GURU & BANK SOAL -->
+  <div id="modal-teacher" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">MODE GURU TKR</span>
+          <h3>Bank Soal PMKR &amp; Kontrol Kelas</h3>
+        </div>
+        <button type="button" id="btn-close-teacher" class="btn-topbar">✕</button>
+      </div>
+      <div class="teacher-bar">
+        <span id="teacher-q-count">Total Soal: 30</span>
+        <div class="teacher-bar-btns">
+          <button type="button" id="btn-teacher-bonus" class="btn-secondary">+500 PTS Demo (Siswa Aktif)</button>
+          <button type="button" id="btn-seed-demo" class="btn-secondary">✨ Muat Contoh Klasemen</button>
+          <button type="button" id="btn-teacher-csv" class="btn-primary">📥 Unduh CSV</button>
+        </div>
+      </div>
+      <div class="time-controls-row">
+        <span>🕒 Suasana JDM:</span>
+        <select id="select-timezone" title="Zona Waktu Indonesia">
+          <option value="Asia/Jakarta" selected>WIB (Asia/Jakarta)</option>
+          <option value="Asia/Makassar">WITA (Asia/Makassar)</option>
+          <option value="Asia/Jayapura">WIT (Asia/Jayapura)</option>
+        </select>
+        <select id="select-time-slot" title="Uji Coba Latar Waktu">
+          <option value="auto" selected>Otomatis (Sesuai Jam)</option>
+          <option value="pagi">🌅 Pagi (05:00–10:59)</option>
+          <option value="siang">☀️ Siang (11:00–14:59)</option>
+          <option value="sore">🌇 Sore (15:00–17:59)</option>
+          <option value="malam">🌙 Malam (18:00–04:59)</option>
+        </select>
+      </div>
+      <div id="bank-soal-list" class="bank-soal-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: PENGATURAN AUDIO & KUALITAS GRAFIS -->
+  <div id="modal-settings" class="modal-backdrop" hidden>
+    <div class="modal-card modal-settings-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">KONFIGURASI SISTEM JDM</span>
+          <h3>Pengaturan Audio &amp; Kualitas Grafis</h3>
+        </div>
+        <button type="button" id="btn-close-settings" class="btn-topbar" title="Tutup Pengaturan">✕</button>
+      </div>
+
+      <div class="settings-grid">
+        <div class="settings-section">
+          <h4>🔊 Kontrol Audio</h4>
+          <div class="setting-row">
+            <label for="set-master-vol">Volume Utama <strong id="set-master-val">85%</strong></label>
+            <input type="range" id="set-master-vol" min="0" max="100" step="5" value="85" />
+          </div>
+          <div class="setting-row">
+            <label for="set-engine-vol">Suara Mesin &amp; Turbo <strong id="set-engine-val">90%</strong></label>
+            <input type="range" id="set-engine-vol" min="0" max="100" step="5" value="90" />
+          </div>
+          <label class="setting-toggle">
+            <input type="checkbox" id="set-sfx-enabled" checked />
+            <span>Efek Suara Kuis, Countdown Tree &amp; Backfire (SFX)</span>
+          </label>
+          <div class="setting-actions-inline">
+            <button type="button" id="btn-test-audio" class="btn-secondary">🔔 Tes Suara &amp; Backfire</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h4>🖥️ Kualitas Grafis 3D PBR</h4>
+          <p class="settings-hint">Sesuaikan detail bayangan, resolusi WebGL (DPR), dan kepadatan partikel agar tetap lancar di laptop maupun Android.</p>
+          <div class="quality-options" role="radiogroup" aria-label="Pilih Kualitas Grafis">
+            <button type="button" class="quality-btn" data-quality="low">
+              <strong>⚡ Low (Hemat)</strong>
+              <small>DPR 1.0 • Bayangan Off • Partikel Ringan</small>
+            </button>
+            <button type="button" class="quality-btn" data-quality="medium">
+              <strong>⚖️ Medium (Seimbang)</strong>
+              <small>DPR 1.35x • Bayangan Standar • 60 FPS Laptop</small>
+            </button>
+            <button type="button" class="quality-btn active" data-quality="high">
+              <strong>💎 High (Ultra PBR)</strong>
+              <small>DPR Maks (2x) • Soft Shadow • Partikel Penuh</small>
+            </button>
+          </div>
+          <div id="settings-gpu-info" class="settings-gpu-pill">Aktif: High Ultra PBR • WebGL Ready</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/cars.js"></script>
+  <script src="data/pmkr_questions.js"></script>
+  <script src="data/upgrades.js"></script>
+  <script src="js/car_renderer_2d.js"></script>
+  <script type="module" src="js/car_renderer_3d.js"></script>
+  <script src="js/time_background.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/race_engine.js"></script>
+  <script src="js/app.js"></script>
+  <script src="data/learning.js"></script>
+  <script src="js/learning.js"></script>
+</body>
+</html>
