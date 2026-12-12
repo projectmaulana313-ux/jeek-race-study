@@ -1,0 +1,5 @@
+[build]
+  publish = "."
+
+# Jeek Race Study adalah website statis HTML/CSS/JavaScript (Three.js ESM lokal + WebGL + 2D HD).
+# Tidak memerlukan build command atau backend terpisah.

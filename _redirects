@@ -1,0 +1,2 @@
+# Fallback ke halaman utama bila pengguna membuka subpath internal di Netlify
+/*    /index.html   200

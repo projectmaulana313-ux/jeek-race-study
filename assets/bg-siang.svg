@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="skySiang" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="55%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+    <linearGradient id="roadSiang" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#skySiang)"/>
+  <circle cx="1260" cy="180" r="95" fill="#fef9c3" opacity="0.85"/>
+  <g fill="#f8fafc" opacity="0.32">
+    <ellipse cx="320" cy="190" rx="180" ry="38"/><ellipse cx="420" cy="175" rx="120" ry="32"/>
+    <ellipse cx="960" cy="240" rx="220" ry="42"/><ellipse cx="1080" cy="225" rx="135" ry="30"/>
+  </g>
+  <polygon points="80,640 430,350 485,350 840,640" fill="#334155" opacity="0.72"/>
+  <polygon points="430,350 485,350 550,418 498,408 455,428 410,410 362,422" fill="#ffffff" opacity="0.9"/>
+  <g fill="#1e293b" opacity="0.8">
+    <rect x="880" y="420" width="76" height="240"/><rect x="970" y="370" width="90" height="290"/>
+    <rect x="1075" y="445" width="65" height="215"/><rect x="1156" y="340" width="110" height="320"/>
+    <rect x="1282" y="400" width="82" height="260"/><rect x="1380" y="455" width="98" height="205"/>
+  </g>
+  <rect x="0" y="648" width="1600" height="252" fill="url(#roadSiang)"/>
+  <line x1="0" y1="654" x2="1600" y2="654" stroke="#cbd5e1" stroke-width="5" opacity="0.7"/>
+  <line x1="0" y1="735" x2="1600" y2="735" stroke="#f8fafc" stroke-width="4" stroke-dasharray="60 40" opacity="0.6"/>
+</svg>
